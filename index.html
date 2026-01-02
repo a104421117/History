@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>歷史紀錄 - History Records</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body>
+  <div id="app" v-cloak>
+    <div class="history-panel">
+      <!-- Header -->
+      <div class="panel-header">
+        <button class="close-btn" @click="closePanel" style="display: flex;justify-content: center; ">
+          <img src="./pic/Menu-Botton-Close.png" alt="關閉">
+        </button>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <div class="filter-group">
+          <div class="input-box">
+            <input type="text" v-model="dateFilter" placeholder="選擇日期" readonly @click="openDatePicker">
+            <button class="icon-btn" @click="openDatePicker">
+              <img src="./pic/Menu-Icon-Calendar.png" alt="日曆">
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="id-label">ID:</span>
+          <div class="input-box">
+            <input type="text" v-model="idFilter" placeholder="輸入注單號碼">
+            <button class="icon-btn" @click="copyId">
+              <img src="./pic/Menu-Icon-Copy.png" alt="複製">
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Header -->
+      <div class="table-header">
+        <span class="header-cell" :class="{ active: sortKey === 'time' }" @click="sortBy('time')">
+          時間/注單號碼
+          <span class="sort-icon" v-if="sortKey === 'time'">{{ sortOrder === 'asc' ? '▲' : '▼' }}</span>
+        </span>
+        <span class="header-cell" :class="{ active: sortKey === 'gameName' }" @click="sortBy('gameName')">
+          遊戲名稱
+          <span class="sort-icon" v-if="sortKey === 'gameName'">{{ sortOrder === 'asc' ? '▲' : '▼' }}</span>
+        </span>
+        <span class="header-cell" :class="{ active: sortKey === 'collectTime' }" @click="sortBy('collectTime')">
+          收集時間
+          <span class="sort-icon" v-if="sortKey === 'collectTime'">{{ sortOrder === 'asc' ? '▲' : '▼' }}</span>
+        </span>
+        <span class="header-cell" :class="{ active: sortKey === 'betAmount' }" @click="sortBy('betAmount')">
+          投注金額
+          <span class="sort-icon" v-if="sortKey === 'betAmount'">{{ sortOrder === 'asc' ? '▲' : '▼' }}</span>
+        </span>
+        <span class="header-cell" :class="{ active: sortKey === 'profit' }" @click="sortBy('profit')">
+          盈虧
+          <span class="sort-icon" v-if="sortKey === 'profit'">{{ sortOrder === 'asc' ? '▲' : '▼' }}</span>
+        </span>
+      </div>
+
+      <!-- Table Body -->
+      <div class="table-body">
+        <div v-for="(record, index) in filteredRecords" :key="index" class="table-row">
+          <div class="table-cell time-order">
+            <span class="time">{{ record.time }}</span>
+            <span class="order">{{ record.orderNumber }}</span>
+          </div>
+          <div class="table-cell">{{ record.gameName }}</div>
+          <div class="table-cell" :class="{ positive: record.collectTime > 3 }">
+            {{ record.collectTime }}x
+          </div>
+          <div class="table-cell">{{ record.betAmount }}</div>
+          <div class="table-cell" :class="record.profit >= 0 ? 'positive' : 'negative'">
+            {{ formatProfit(record.profit) }}
+          </div>
+        </div>
+
+        <div v-if="filteredRecords.length === 0" class="empty-state">
+          暫無紀錄
+        </div>
+      </div>
+
+      <!-- Date Picker Modal -->
+      <div v-if="showDatePicker" class="date-picker-overlay" @click.self="closeDatePicker">
+        <div class="date-picker-modal">
+          <div class="date-picker-header">
+            <span class="date-picker-title">選擇日期</span>
+            <button class="date-picker-close" @click="closeDatePicker">
+              <img src="./pic/Menu-Botton-Close.png" alt="關閉">
+            </button>
+          </div>
+
+          <div class="date-picker-nav">
+            <button class="nav-btn" @click="prevMonth">&lt;</button>
+            <span class="current-month">{{ currentYear }} 年 {{ currentMonth + 1 }} 月</span>
+            <button class="nav-btn" @click="nextMonth">&gt;</button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <span class="weekday">日</span>
+            <span class="weekday">一</span>
+            <span class="weekday">二</span>
+            <span class="weekday">三</span>
+            <span class="weekday">四</span>
+            <span class="weekday">五</span>
+            <span class="weekday">六</span>
+          </div>
+
+          <div class="calendar-grid">
+            <div v-for="(day, index) in calendarDays" :key="index" class="calendar-day" :class="{
+                'other-month': day.otherMonth,
+                'today': day.isToday,
+                'selected': day.isSelected,
+                'empty': day.empty
+              }" @click="selectDate(day)">
+              {{ day.date }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy Toast -->
+      <div v-if="showCopyToast" class="copy-toast">
+        已複製 ID: {{ idFilter }}
+      </div>
+    </div>
+  </div>
+
+  <script src="./src/history.js"></script>
+</body>
+
+</html>
